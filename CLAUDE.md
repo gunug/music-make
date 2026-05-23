@@ -29,6 +29,19 @@
 - 중간 단계 실패 시 즉시 중단하고 사용자에게 원인 보고 (다음 단계로 진행 금지).
 - 재생목록 지정은 하지 않는다 (업로드는 일부공개 고정, 분류는 사용자가 추후 수동 이동).
 
+### YouTube 업로드 채널 규칙
+- **기본 업로드 채널: `run.mp3`** — 사용자가 명시적으로 다른 채널을 지정하지 않는 한, 채널을 묻지 않고 `run.mp3`로 업로드한다.
+- `AiDeer` 채널은 **이 프로젝트에서 사용하지 않는다** (과거 잔재, 무시).
+- `c:\onethelab\CLAUDE.md`의 `PLAYLIST_RULES`(Baby Lullaby, AiDeer Acoustic 등)도 **이 프로젝트에서는 무시**한다.
+
+### YouTube 인증 토큰 경로 및 채널 전환
+- 토큰 파일: `c:\onethelab\project\mcp_youtube_upload\token.json` (단 한 개, 단일 채널에 귀속)
+- 채널 전환이 필요할 때:
+  1. 현재 토큰을 `token_backup_<채널이름>_<timestamp>.json`으로 rename (삭제 금지)
+  2. `mcp__youtube-upload__list_my_playlists` 등 아무 MCP 도구 호출 → OAuth 플로우 자동 실행
+  3. 브라우저에서 목표 채널 선택·동의 → 새 `token.json` 자동 저장
+  4. `list_my_playlists` 응답으로 채널 정체 확인 후 업로드 진행
+
 ---
 
 ## 1. 프로젝트 목적
@@ -207,6 +220,31 @@
 - 회피 대상 예: 탱고/누에보 탱고, 변박 프로그레시브, 7/8·5/4 등 홀수 박자, 스윙·셔플 그루브가 지배적인 재즈, 폴리리듬 중심 곡.
 - 권장: **일정한 4/4, 명확한 다운비트, 안정적인 four-on-the-floor 그루브** — 러닝 앤섬, 시티팝, 하우스/EDM, 펑크, 팝-록 등.
 - Style of Music 작성 시 `steady 4/4, clear downbeat, consistent tempo` 같은 박자 안정성 키워드를 넣어 보강한다.
+
+### 4.4.2 Suno BPM 앵커 패턴 — 실험으로 확인된 키워드별 실제 생성 BPM ★
+
+Suno는 `170 BPM`을 명시해도 **장르 키워드·악기 키워드가 가진 자연 템포**로 생성한다.
+
+| 키워드/장르 | 실제 생성 BPM | 판정 |
+|---|---|---|
+| `disco` / `disco funk` | ~120~126 BPM | ❌ 사용 금지 |
+| `disco-influenced house` | ~129~132 BPM | ❌ 사용 금지 |
+| `cello` (단독 또는 orchestral과 함께) | ~130~140 BPM | ❌ BPM 강화 필수 |
+| `bandoneon` + `arpeggio` | ~129~132 BPM | ❌ BPM 강화 필수 |
+| `synthwave` (단독 혼용) | 일부 ~129 BPM | ⚠️ 주의 |
+| `epic EDM` / `funky house`(disco 없음) / `EDM house` | ~170~178 BPM | ✅ 안정적 |
+| `epic house funk` + 발현악기(banjo 등) + BPM강화 | ~172 BPM 양쪽 | ✅ 매우 안정적 |
+
+**악기 분류별 BPM 안정성:**
+- ✅ **타격·발현 계열** (마림바·하프시코드·파이프오르간·밴조·만돌린·스틸팬·백파이프): 음마다 박을 또렷이 articulate → 170 BPM 유지 우수
+- ❌ **서정 현악·벨로우즈 계열** (첼로·반도네온·해금): 클래식/탱고 앵커 보유 → 130~140 BPM으로 하락
+
+**서정 악기 사용 시 BPM 강화 키워드 묶음 (Style of Music에 추가):**
+```
+uptempo, four-on-the-floor pounding kick on every beat, consistent 170 BPM throughout, high energy, driving beat, energetic
+```
+- 이 묶음으로도 한 버전은 성공, 다른 버전은 실패하는 랜덤성이 남아 있으므로 생성 후 반드시 `detect_bpm`으로 검증한다.
+- 상세 곡별 기록: [rule/bpm_keywords.md](rule/bpm_keywords.md)
 
 ---
 
