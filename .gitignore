@@ -1,0 +1,30 @@
+# Generated audio files
+mp3/
+output/
+
+# Generated image & video files
+png/
+mp4/
+
+# API tokens & credentials
+*.json
+*.pickle
+*.token
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*~
